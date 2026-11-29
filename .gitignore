@@ -1,30 +1,3 @@
-# Node
-node_modules/
-
-
-# Build tools cache
-.cache/
-.tmp/
-dist-ssr
-*.local
-
-
-# OS files
-.DS_Store
-Thumbs.db
-
-
-# IDE
-.vscode/
-.idea/
-!.vscode/extensions.json
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-
 # Logs
 logs
 *.log
@@ -34,23 +7,20 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-
-# Environment files
+node_modules
+dist
+dist-ssr
+*.local
 .env
 .env.local
-.env.production
 
-
-# Composer (if used)
-vendor/
-
-
-# WordPress (safety)
-*.sql
-*.tar.gz
-*.zip
-tmp-i18n/
-
-
-# Optional: ignore source maps in production
-*.map
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

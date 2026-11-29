@@ -1,31 +1,29 @@
-import React from "react";
-import { BrowserRouter } from "react-router-dom";
-import { About, Contact, Experience, Hero, Navbar, StarsCanvas, Tech, Works } from "./components";
+import { Navbar } from "@/layout/Navbar";
+import { Hero } from "@/sections/Hero";
+import { About } from "@/sections/About";
+import { Projects } from "@/sections/Projects";
+import { Experience } from "@/sections/Experience";
+import { Testimonials } from "@/sections/Testimonials";
+// import { Contact } from "@/sections/Contact";
+import { Footer } from "./layout/Footer";
+import Skills from "./sections/Skills";
 
-const App = () => {
+function App() {
   return (
-    <BrowserRouter
-      future={{
-        v7_startTransition: true,
-        v7_relativeSplatPath: true,
-      }}
-    >
-      <div className="relative z-0 bg-primary">
-        <div className="bg-hero-pattern bg-cover bg-no-repeat bg-center">
-          <Navbar />
-          <Hero />
-        </div>
+    <div className="min-h-screen overflow-x-hidden">
+      <Navbar />
+      <main>
+        <Hero />
+        <Skills />
         <About />
         <Experience />
-        <Tech />
-        <Works />
-        <div className="relative z-0">
-          <Contact />
-          <StarsCanvas />
-        </div>
-      </div>
-    </BrowserRouter>
+        <Testimonials />
+        <Projects />
+        {/* <Contact /> */}
+      </main>
+      <Footer />
+    </div>
   );
-};
+}
 
 export default App;
