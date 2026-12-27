@@ -108,7 +108,7 @@ export default function Skills() {
     <section
       id="skills"
       ref={sectionRef}
-      className="h-1/2 w-full pb-22 flex flex-col items-center justify-center relative"
+      className="h-1/2 w-full py-22 flex flex-col items-center justify-center relative"
     >
       <div className="relative w-full">
         <motion.div
