@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { motion as Motion, useReducedMotion, useScroll } from "framer-motion";
+
 const experiences = [
   {
     period: "2025 - Present",
@@ -65,8 +68,52 @@ const experiences = [
 ];
 
 export const Experience = () => {
+  const timelineRef = useRef(null);
+  const [timelinePath, setTimelinePath] = useState(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 60%"],
+  });
+
+  useLayoutEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return;
+
+    const updatePath = () => {
+      const bounds = timeline.getBoundingClientRect();
+      const markers = [...timeline.querySelectorAll("[data-career-marker]")];
+      const points = markers.map((marker) => {
+        const markerBounds = marker.getBoundingClientRect();
+        return {
+          x: markerBounds.left - bounds.left + markerBounds.width / 2,
+          y: markerBounds.top - bounds.top + markerBounds.height / 2,
+        };
+      });
+
+      const bend = Math.min(30, Math.max(6, bounds.width * 0.04));
+      const path = points.reduce((commands, point, index) => {
+        if (index === 0) return `M ${point.x} ${point.y}`;
+
+        const previous = points[index - 1];
+        const direction = index % 2 === 0 ? -1 : 1;
+        const distance = point.y - previous.y;
+        const curve = bend * direction;
+
+        return `${commands} C ${previous.x + curve} ${previous.y + distance * 0.35}, ${point.x + curve} ${point.y - distance * 0.35}, ${point.x} ${point.y}`;
+      }, "");
+
+      setTimelinePath({ width: bounds.width, height: bounds.height, path });
+    };
+
+    updatePath();
+    const resizeObserver = new ResizeObserver(updatePath);
+    resizeObserver.observe(timeline);
+    return () => resizeObserver.disconnect();
+  }, []);
+
   return (
-    <section id="experience" className="py-22 relative overflow-hidden">
+    <section id="experience" className="experience-section py-22 relative overflow-hidden">
       <div
         className="absolute top-1/2 left-1/4 w-96
        h-96 bg-primary/5 rounded-full blur-3xl -translate-y-1/2"
@@ -90,7 +137,7 @@ export const Experience = () => {
           </h2>
 
           <p
-            className="text-muted-foreground
+            className="text-muted-foreground text-justify md:text-left
            animate-fade-in animation-delay-200"
           >
             A timeline of my professional growth, from curious beginner to senior engineer leading teams and building
@@ -99,19 +146,45 @@ export const Experience = () => {
         </div>
 
         {/* Timeline */}
-        <div className="relative">
-          <div className="timeline-glow absolute left-0 md:left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-primary/70 via-primary/30 to-transparent md:-translate-x-1/2 shadow-[0_0_25px_rgba(32,178,166,0.8)]" />
+        <div className="relative" ref={timelineRef}>
+          {timelinePath && (
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+              viewBox={`0 0 ${timelinePath.width} ${timelinePath.height}`}
+              preserveAspectRatio="none"
+            >
+              <Motion.path
+                d={timelinePath.path}
+                fill="none"
+                stroke="var(--color-primary)"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity="0.16"
+                style={{ pathLength: prefersReducedMotion ? 1 : scrollYProgress }}
+              />
+              <Motion.path
+                d={timelinePath.path}
+                fill="none"
+                stroke="var(--color-primary)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ pathLength: prefersReducedMotion ? 1 : scrollYProgress }}
+              />
+            </svg>
+          )}
 
           {/* Experience Items */}
           <div className="space-y-12">
             {experiences.map((exp, idx) => (
-              <div
-                key={idx}
-                className="relative grid md:grid-cols-2 gap-8 animate-fade-in"
-                style={{ animationDelay: `${(idx + 1) * 150}ms` }}
-              >
+              <div key={idx} className="relative grid md:grid-cols-2 gap-8">
                 {/* Timeline Dot */}
-                <div className="absolute left-0 md:left-1/2 top-0 w-3 h-3 bg-primary rounded-full -translate-x-1/2 ring-4 ring-background z-10">
+                <div
+                  data-career-marker
+                  className="absolute left-0 md:left-1/2 top-0 w-3 h-3 bg-primary rounded-full -translate-x-1/2 ring-4 ring-background z-10"
+                >
                   {exp.current && <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-75" />}
                 </div>
 
@@ -123,7 +196,7 @@ export const Experience = () => {
                     <span className="text-sm text-primary font-medium">{exp.period}</span>
                     <h3 className="text-xl font-semibold mt-2">{exp.role}</h3>
                     <p className="text-muted-foreground">{exp.company}</p>
-                    <p className="text-sm text-muted-foreground mt-4">{exp.description}</p>
+                    <p className="text-sm text-muted-foreground mt-4 text-justify md:text-left">{exp.description}</p>
                     {exp.points && (
                       <ul className="text-sm text-muted-foreground mt-4 list-disc list-inside">
                         {exp.points.map((point, pointIdx) => (

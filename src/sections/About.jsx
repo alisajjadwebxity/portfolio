@@ -14,7 +14,7 @@ export const About = () => {
               <span className="font-serif italic font-normal text-white"> from ideas to reality.</span>
             </h2>
 
-            <div className="space-y-4 text-muted-foreground animate-fade-in animation-delay-200">
+            <div className="space-y-4 text-muted-foreground text-justify md:text-left animate-fade-in animation-delay-200">
               <p>
                 I'm an experienced web developer with a strong history in custom plugin development, theme
                 customization, performance optimization, and modern web application development.

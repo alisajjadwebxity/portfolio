@@ -4,7 +4,7 @@ import { AnimatedBorderButton } from "../components/AnimatedBorderButton";
 
 export const Hero = () => {
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
+    <section className="hero-section relative min-h-screen flex items-center overflow-hidden lg:min-h-[100svh] lg:pt-[5.5rem] lg:pb-4">
       {/* Bg */}
       <div className="absolute inset-0">
         <img src="/portfolio/hero-bg.jpg" alt="Hero image" className="w-full h-full object-cover opacity-40" />
@@ -13,25 +13,26 @@ export const Hero = () => {
 
       {/* Green Dots */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(30)].map((_, i) => (
+        {[...Array(30).keys()].map((i) => (
           <div
-            className="absolute w-1.5 h-1.5 rounded-full opacity-60"
+            key={i}
+            className="hero-particle absolute w-1.5 h-1.5 rounded-full opacity-60"
             style={{
               backgroundColor: "#20B2A6",
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animation: `slow-drift ${15 + Math.random() * 20}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 5}s`,
+              left: `${(i * 37.13) % 100}%`,
+              top: `${(i * 61.7) % 100}%`,
+              animation: `slow-drift ${15 + ((i * 7) % 20)}s ease-in-out infinite`,
+              animationDelay: `${(i * 1.7) % 5}s`,
             }}
           />
         ))}
       </div>
 
       {/* Content */}
-      <div className="container mx-auto px-6 pt-32 pb-20 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <div className="container mx-auto px-6 pt-32 pb-20 relative z-10 lg:py-0">
+        <div className="grid lg:grid-cols-[1.5fr_0.7fr] gap-12 items-center xl:grid-cols-[1.2fr_0.8fr]">
           {/* Left Column - Text Content */}
-          <div className="space-y-8">
+          <div className="space-y-8 lg:space-y-6">
             <div className="animate-fade-in">
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-primary">
                 <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
@@ -48,7 +49,7 @@ export const Hero = () => {
                 <br />
                 <span className="font-serif italic font-normal text-white">precision.</span>
               </h1>
-              <p className="text-lg text-muted-foreground max-w-lg animate-fade-in animation-delay-200">
+              <p className="text-lg text-muted-foreground max-w-lg text-justify md:text-left animate-fade-in animation-delay-200">
                 Hi, I'm Ali Sajjad - a web developer specializing in Generative AI, JavaScript, and WordPress. I build
                 scalable, performant web applications that users love.
               </p>
@@ -56,12 +57,8 @@ export const Hero = () => {
 
             {/* CTAs */}
             <div className="flex flex-wrap gap-4 animate-fade-in animation-delay-300">
-              <Button size="lg" onClick={() => (window.location.href = "mailto:alisajjad57@outlook.com")}>
-                Contact Me <FaArrowRight className="w-5 h-5" />
-              </Button>
               <AnimatedBorderButton>
-                <FaDownload className="w-5 h-5" />
-                Download CV
+                Contact Me <FaArrowRight className="w-5 h-5" />
               </AnimatedBorderButton>
             </div>
 
@@ -91,7 +88,7 @@ export const Hero = () => {
                 <img
                   src="/portfolio/profile-photo.png"
                   alt="Ali Sajjad"
-                  className="w-full aspect-[4/5] object-contain rounded-2xl"
+                  className="w-full aspect-[4/5] object-contain rounded-2xl lg:max-h-[min(68svh,34rem)]"
                 />
 
                 {/* Floating Badge */}
