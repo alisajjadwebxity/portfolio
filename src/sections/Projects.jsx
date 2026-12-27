@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { motion as Motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 const projects = [
   {
@@ -83,79 +85,107 @@ const projects = [
 ];
 
 export const Projects = () => {
+  const sectionRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const [travelDistance, setTravelDistance] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+  const horizontalOffset = useTransform(scrollYProgress, [0, 1], [0, prefersReducedMotion ? 0 : -travelDistance]);
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+
+    const updateTravelDistance = () => {
+      setTravelDistance(Math.max(0, track.scrollWidth - viewport.clientWidth));
+    };
+
+    updateTravelDistance();
+    const resizeObserver = new ResizeObserver(updateTravelDistance);
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(track);
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
   return (
-    <section id="projects" className="py-22 relative overflow-hidden">
-      {/* Bg glows */}
-      <div className="absolute top-1/4 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 left-0 w-64 h-64 bg-highlight/5 rounded-full blur-3xl" />
-      <div className="container mx-auto px-6 relative z-10">
-        {/* Section Header */}
-        <div className="text-center mx-auto max-w-3xl mb-16">
-          <span className="text-secondary-foreground text-sm font-medium tracking-wider uppercase animate-fade-in">
-            Featured Work
-          </span>
-          <h2 className="text-4xl md:text-5xl font-bold mt-4 mb-6 animate-fade-in animation-delay-100 text-secondary-foreground">
+    <section
+      id="projects"
+      ref={sectionRef}
+      aria-labelledby="projects-title"
+      className="projects-section relative"
+      style={{ "--projects-section-height": `${projects.length * 100}svh` }}
+    >
+      <div className="projects-pin relative">
+        <div className="absolute top-1/4 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 left-0 w-64 h-64 bg-highlight/5 rounded-full blur-3xl" />
+
+        <div className="projects-header container mx-auto px-6 text-center max-w-3xl relative z-10">
+          <span className="text-secondary-foreground text-sm font-medium tracking-wider uppercase">Featured Work</span>
+          <h2
+            id="projects-title"
+            className="text-4xl md:text-5xl font-bold mt-4 mb-6 text-secondary-foreground"
+          >
             Projects that
             <span className="font-serif italic font-normal text-white"> make an impact.</span>
           </h2>
-          <p className="text-muted-foreground animate-fade-in animation-delay-200">
+          <p className="text-muted-foreground">
             A selection of my recent work, from complex web applications to innovative tools that solve real-world
             problems.
           </p>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 gap-8">
-          {projects.map((project, idx) => (
-            <div
-              key={idx}
-              className="group glass rounded-2xl overflow-hidden animate-fade-in md:row-span-1"
-              style={{ animationDelay: `${(idx + 1) * 100}ms` }}
-            >
-              {/* Image */}
-              <div className="relative overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110"
-                />
-                <div
-                  className="absolute inset-0 
-                bg-gradient-to-t from-card via-card/50
-                 to-transparent opacity-60"
-                />
-                {/* Overlay Links */}
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 rounded-full glass hover:bg-primary hover:text-primary-foreground transition-all"
-                  >
-                    <FaArrowUpRightFromSquare className="w-5 h-5" />
-                  </a>
-                </div>
-              </div>
+        <div ref={viewportRef} className="projects-viewport relative z-10 w-full">
+          <Motion.div ref={trackRef} className="projects-track" style={{ x: horizontalOffset }}>
+            {projects.map((project, idx) => (
+              <article key={project.link} className="project-panel group">
+                <div className="project-layout container mx-auto w-full">
+                  <div className="project-visual glass aspect-[2/1] overflow-hidden rounded-2xl border border-primary/20">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
 
-              {/* Content */}
-              <div className="p-6 space-y-4">
-                <div className="flex items-start justify-between">
-                  <h3 className="text-xl font-semibold group-hover:text-primary transition-colors">{project.title}</h3>
-                </div>
-                <p className="text-muted-foreground text-sm">{project.description}</p>
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag, tagIdx) => (
-                    <span
-                      key={tagIdx}
-                      className="px-4 py-1.5 rounded-full bg-surface text-xs font-medium border border-border/50 text-muted-foreground hover:border-primary/50 hover:text-primary transition-all duration-300"
-                    >
-                      {tag}
+                  <div className="project-copy flex min-w-0 flex-col items-start">
+                    <span className="text-secondary-foreground text-xs font-medium tracking-[0.18em] uppercase">
+                      Project {String(idx + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
                     </span>
-                  ))}
+                    <h3 className="mt-4 text-3xl font-semibold leading-tight md:text-4xl lg:text-5xl">
+                      {project.title}
+                    </h3>
+                    <p className="mt-4 text-muted-foreground">{project.description}</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-border/50 bg-surface px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors duration-300 hover:border-primary/50 hover:text-primary"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit ${project.title} (opens in a new tab)`}
+                      className="mt-6 inline-flex items-center gap-3 rounded-full border border-primary/50 px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      Visit project
+                      <FaArrowUpRightFromSquare className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              </article>
+            ))}
+          </Motion.div>
         </div>
       </div>
     </section>

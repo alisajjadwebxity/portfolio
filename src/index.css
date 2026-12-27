@@ -175,6 +175,90 @@
     backdrop-filter: blur(16px);
     box-shadow: 0 0 20px color-mix(in srgb, #26c4b8 20%, transparent);
   }
+
+  .projects-pin {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-block: 5.5rem 2rem;
+  }
+
+  .projects-header {
+    flex: 0 0 auto;
+    padding-bottom: 2rem;
+  }
+
+  .projects-viewport {
+    overflow: visible;
+  }
+
+  .projects-track {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .project-panel {
+    width: 100%;
+    flex: 0 0 auto;
+    padding-inline: 1.5rem;
+  }
+
+  .project-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .projects-section {
+      height: var(--projects-section-height);
+    }
+
+    .projects-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 0;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .projects-header {
+      padding-top: 5.5rem;
+      padding-bottom: 1rem;
+    }
+
+    .projects-viewport {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .projects-track {
+      height: 100%;
+      flex-direction: row;
+      gap: 0;
+      will-change: transform;
+    }
+
+    .project-panel {
+      display: flex;
+      height: 100%;
+      min-width: 0;
+      flex: 0 0 100%;
+      align-items: center;
+      padding-block: 1rem;
+      padding-inline: 0;
+    }
+
+    .project-layout {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 3rem;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -189,5 +273,47 @@
   .experience-section .animate-fade-in,
   .experience-section .animate-ping {
     animation: none !important;
+  }
+
+  .projects-section {
+    height: auto !important;
+  }
+
+  .projects-pin {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+    padding-block: 5.5rem 2rem;
+  }
+
+  .projects-header {
+    padding-top: 0;
+  }
+
+  .projects-viewport {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .projects-track {
+    height: auto;
+    flex-direction: column;
+    gap: 2rem;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .project-panel {
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    padding-inline: 1.5rem;
+  }
+
+  .project-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
 }

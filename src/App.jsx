@@ -10,7 +10,7 @@ import Skills from "./sections/Skills";
 
 function App() {
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="min-h-screen overflow-x-clip">
       <Navbar />
       <main>
         <Hero />
